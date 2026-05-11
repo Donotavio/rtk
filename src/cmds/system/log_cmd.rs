@@ -180,7 +180,8 @@ fn render_entries(
     label: &str,
 ) {
     let mut list: Vec<_> = counts.iter().collect();
-    list.sort_by(|a, b| b.1.cmp(a.1));
+    // Secondary sort by key ensures deterministic output when counts are equal
+    list.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
 
     for (normalized, count) in list.iter().take(limit) {
         let original = originals
@@ -242,9 +243,11 @@ mod tests {
         let savings = 100.0 - (output_tokens as f64 / input_tokens as f64 * 100.0);
 
         assert!(
-            savings >= 40.0,
-            "Expected >=40% token savings, got {:.1}%",
-            savings
+            savings >= 60.0,
+            "Expected >=60% token savings, got {:.1}% (input: {} tokens, output: {} tokens)",
+            savings,
+            input_tokens,
+            output_tokens
         );
     }
 
